@@ -6,9 +6,16 @@ from bs4 import BeautifulSoup
 from datetime import datetime
 import pandas
 import re
+import json
 
 COV_BASE_URL = 'https://boston.gov'
 COV_LINK_SUFFIX = 'ww_resp_report.pdf'
+# This should stay in sync with the JS
+COVID_COLOR_THRESHHOLDS = [
+  100,
+  500,
+]
+FLU_COLOR_THRESHHOLDS = [2, 3]
 
 FLURL = 'https://www.mass.gov/doc/flu-dashboard-data/download'
 FLU_SHEET_NAME = 'Regional Activity'
@@ -56,6 +63,25 @@ exp = re.search('\\d+-(\\d+)\\s+RNA copies/mL\\s+RANGE ACROSS',doc[3].get_text()
 amt = exp.group(1)
 coviddatastr = f'["{coviddatestr}", {amt}]'
 
+# Update top bar for covid data
+amt = int(amt)
+if (amt < COVID_COLOR_THRESHHOLDS[0]) :
+  requests.post('https://adina.karantza.org/shared/topbar/additem.php',
+              data = {
+                'key': 'covid',
+              })
+else:
+  covidTopbarValueObj = {
+    'emoji': '🦠',
+    'color': '#dfbe14' if amt < COVID_COLOR_THRESHHOLDS[1] else '#c0271c',
+    'url': 'covid'
+  }
+  res = requests.post('https://adina.karantza.org/shared/topbar/additem.php',
+              data = {
+                'key': 'covid',
+                'value': json.dumps(covidTopbarValueObj),
+              })
+
 # Now get flu data
 data = pandas.read_excel(FLURL, sheet_name=FLU_SHEET_NAME)
 
@@ -84,6 +110,24 @@ while True:
   i -= 1
 
 fludatastr = f'["{latestdate}", {maxlevel}]'
+
+# Update top bar for flu data
+if (maxlevel < FLU_COLOR_THRESHHOLDS[0]) :
+  requests.post('https://adina.karantza.org/shared/topbar/additem.php',
+              data = {
+                'key': 'flu',
+              })
+else:
+  fluTopbarValueObj = {
+    'emoji': '🦠',
+    'color': '#dfbe14' if maxlevel < FLU_COLOR_THRESHHOLDS[1] else '#c0271c',
+    'url': 'covid'
+  }
+  res = requests.post('https://adina.karantza.org/shared/topbar/additem.php',
+              data = {
+                'key': 'flu',
+                'value': json.dumps(fluTopbarValueObj),
+              })
 
 # put everything in the file
 with open('data.js', 'w') as f:
