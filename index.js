@@ -1,3 +1,7 @@
+const TOPBAR_RED = '#c0271c';
+const TOPBAR_YELLOW = '#dfbe14';
+const TOPBAR_GREEN = '#62b662';
+
 window.onload = () => {
   // Gather data
   const covidNumbers = coviddata[1];
@@ -28,10 +32,13 @@ window.onload = () => {
   document.querySelector('.coviddatadate').innerHTML = coviddata[0];
   document.querySelector('.covidNums').innerHTML = covidNumbers;
   if (covidNumbers < COLOR_THRESHHOLDS[0]) {
+    postToTopbar('covid'); // clear the bar item
     document.querySelector('.covidNums').classList.add('greenBg');
   } else if(covidNumbers < COLOR_THRESHHOLDS[1]) {
+    postToTopbar('covid', '🦠', TOPBAR_YELLOW, 'covid');
     document.querySelector('.covidNums').classList.add('yellowBg');
   } else {
+    postToTopbar('covid', '🦠', TOPBAR_RED, 'covid');
     document.querySelector('.covidNums').classList.add('redBg');
   }
 
@@ -39,10 +46,13 @@ window.onload = () => {
   document.querySelector('.fluLevel').innerHTML = fluLevelStr;
   if (fluLevel < 1) {
     document.querySelector('.fluLevel').classList.add('greenBg');
+    postToTopbar('flu'); // Clear the topbar
   } else if(fluLevel < 2) {
     document.querySelector('.fluLevel').classList.add('yellowBg');
+    postToTopbar('flu', '🦠', TOPBAR_YELLOW, 'covid');
   } else {
     document.querySelector('.fluLevel').classList.add('redBg');
+    postToTopbar('flu', '🦠', TOPBAR_RED, 'covid');
   }
 
   document.querySelector('.sinceCovid').innerHTML = getFlexibleTimeString(daysSinceCovid);
@@ -56,8 +66,13 @@ window.onload = () => {
   document.querySelector('.nextTestExpires').innerHTML = nextTest;
   if (nextTestDate === Infinity) {
     document.querySelector('.nextTestExpires').classList.add('red');
+    postToTopbar('covidtest', '🧪', TOPBAR_RED, 'covid');
   } else if (nextTestDate - now < thirtyDays) {
     document.querySelector('.nextTestExpires').classList.add('yellow');
+    postToTopbar('covidtest', '🧪', TOPBAR_YELLOW, 'covid');
+  } else {
+    // Clear the status
+    postToTopbar('covidtest');
   }
 
   let worryLevel = 0;
@@ -86,7 +101,6 @@ window.onload = () => {
   if (fluLevel > worryLevel) {
     worryLevel = fluLevel;
   }
-
 
   // Only mark the "distant" items as red if it's worth worrying about
   const sixMonthDays = thirtyDays * 6;
