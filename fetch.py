@@ -83,6 +83,15 @@ else:
               })
 
 # Now get flu data
+# first check the same pdf
+pdfData = re.search('Flu Wastewater Viral Level (\\d) sites\n\\d sites\n(\\d) sites\n\\d sites\n(\\d) sites\n\\d sites\n(\\d) sites\n\\d sites\n(\\d) sites\n\\d sites\n', doc[16].get_text()).groups()
+# Start at -1 because their 0 is "not detected"
+fluPdfLevel = -1
+for i in range(0, len(pdfData)):
+  if (pdfData[i] != '0'):
+    fluPdfLevel = fluPdfLevel + 1
+
+# now try from the other website
 data = pandas.read_excel(FLURL, sheet_name=FLU_SHEET_NAME)
 
 print('\n\ngot flu data from mass.gov site')
@@ -108,6 +117,9 @@ while True:
   if level > maxlevel:
     maxlevel = level
   i -= 1
+
+if fluPdfLevel > maxlevel:
+  maxlevel = fluPdfLevel
 
 fludatastr = f'["{latestdate}", {maxlevel}]'
 
