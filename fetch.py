@@ -13,7 +13,7 @@ COV_LINK_SUFFIX = 'ww_resp_report.pdf'
 # This should stay in sync with the JS
 COVID_COLOR_THRESHHOLDS = [
   100,
-  500,
+  250,
 ]
 FLU_COLOR_THRESHHOLDS = [2, 3]
 
@@ -56,11 +56,19 @@ r = requests.get(pdfUrl)
 data = r.content
 doc = pymupdf.Document(stream=data)
 
-print('\n\ngot data from Boston site')
+print('\n\ngot covid data from Boston site')
 exp = re.search('Data Complete Through: ([^\\n]+)',doc[0].get_text())
 coviddatestr = datetime.strptime(exp.group(1).strip(), "%d-%b-%Y").strftime("%m/%d/%Y")
 exp = re.search('\\d+-(\\d+)\\s+RNA copies/mL\\s+RANGE ACROSS',doc[3].get_text())
-amt = exp.group(1)
+amt = int(exp.group(1))
+
+# Now compare against slides
+for i in range(6, 16):
+  exp = re.search('week:\s+(\\d+)\s+copies',doc[i].get_text())
+  slideAmt = int(exp.group(1))
+  if slideAmt > amt:
+    amt = slideAmt
+
 coviddatastr = f'["{coviddatestr}", {amt}]'
 
 # Update top bar for covid data
